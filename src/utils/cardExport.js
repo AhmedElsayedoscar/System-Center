@@ -31,7 +31,7 @@ const CARD_H = 1080;
 
 export async function renderCardToPngBlob(
   student,
-  { slogan = 'أكاديمية الماهر مع مستر بدر', showDetails = true } = {}
+  { showDetails = true } = {}
 ) {
   const W = CARD_W;
   const H = CARD_H;
@@ -49,112 +49,71 @@ export async function renderCardToPngBlob(
   drawRoundedRect(ctx, 0, 0, W, H, 68);
   ctx.clip();
 
-  const bgGrad = ctx.createRadialGradient(W * 0.2, H * 0.15, 30, W * 0.45, H * 0.5, W * 0.9);
-  bgGrad.addColorStop(0, '#172554');
-  bgGrad.addColorStop(0.55, '#0b1120');
-  bgGrad.addColorStop(1, '#050811');
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#eff0f2');
+  bgGrad.addColorStop(0.58, '#eff0f2');
+  bgGrad.addColorStop(1, '#ffffff');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  const glow = ctx.createRadialGradient(100, 100, 15, 100, 100, 440);
-  glow.addColorStop(0, 'rgba(212, 175, 55, 0.22)');
-  glow.addColorStop(1, 'transparent');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
+  const bannerImg = new Image();
+  bannerImg.crossOrigin = 'anonymous';
+  await new Promise((resolve, reject) => {
+    bannerImg.onload = resolve;
+    bannerImg.onerror = reject;
+    bannerImg.src = '/card-front-bg.jpg?v=1';
+  });
 
-  ctx.strokeStyle = 'rgba(251, 191, 36, 0.24)';
-  ctx.lineWidth = 6;
+  const bannerH = Math.round(H * 0.56);
+  const scale = Math.max(W / bannerImg.width, bannerH / bannerImg.height);
+  const drawW = bannerImg.width * scale;
+  const drawH = bannerImg.height * scale;
+  ctx.save();
   ctx.beginPath();
-  ctx.arc(W - 130, H + 200, 600, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.rect(0, 0, W, bannerH);
+  ctx.clip();
+  ctx.drawImage(bannerImg, (W - drawW) / 2, (bannerH - drawH) / 2, drawW, drawH);
+  ctx.restore();
 
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
-  ctx.beginPath();
-  ctx.arc(130, -170, 500, 0, Math.PI * 2);
-  ctx.stroke();
+  const divGrad = ctx.createLinearGradient(0, 0, W, 0);
+  divGrad.addColorStop(0, '#7f1d1d');
+  divGrad.addColorStop(0.5, '#dc2626');
+  divGrad.addColorStop(1, '#7f1d1d');
+  ctx.fillStyle = divGrad;
+  ctx.fillRect(0, bannerH, W, 8);
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+  ctx.strokeStyle = 'rgba(185, 28, 28, 0.3)';
   ctx.lineWidth = 6;
   drawRoundedRect(ctx, 3, 3, W - 6, H - 6, 65);
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.28)';
+  ctx.strokeStyle = 'rgba(185, 28, 28, 0.14)';
   ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 48);
+  drawRoundedRect(ctx, 26, 26, W - 52, H - 52, 48);
   ctx.stroke();
-
-  ctx.save();
-  ctx.translate(W / 2 - 70, 68);
-  ctx.scale(3.9, 3.9);
-  const goldGrad = ctx.createLinearGradient(0, 0, 36, 36);
-  goldGrad.addColorStop(0, '#fde68a');
-  goldGrad.addColorStop(0.5, '#d4af37');
-  goldGrad.addColorStop(1, '#926c15');
-
-  ctx.beginPath();
-  ctx.moveTo(18, 3);
-  ctx.lineTo(31, 8.5);
-  ctx.lineTo(31, 17.5);
-  ctx.bezierCurveTo(31, 25.2, 25.4, 31.6, 18, 33.5);
-  ctx.bezierCurveTo(10.6, 31.6, 5, 25.2, 5, 17.5);
-  ctx.lineTo(5, 8.5);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
-  ctx.fill();
-  ctx.strokeStyle = goldGrad;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(11, 21);
-  ctx.lineTo(13.5, 13);
-  ctx.lineTo(18, 16.5);
-  ctx.lineTo(22.5, 13);
-  ctx.lineTo(25, 21);
-  ctx.closePath();
-  ctx.fillStyle = goldGrad;
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.arc(18, 10.5, 1.5, 0, Math.PI * 2);
-  ctx.fillStyle = '#fde68a';
-  ctx.fill();
-  ctx.restore();
-
-  const textGrad = ctx.createLinearGradient(W * 0.25, 0, W * 0.75, 0);
-  textGrad.addColorStop(0, '#fef08a');
-  textGrad.addColorStop(0.5, '#eab308');
-  textGrad.addColorStop(1, '#ca8a04');
-
-  ctx.fillStyle = textGrad;
-  ctx.font = '800 54px Cairo, "Segoe UI", Tahoma, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(slogan, W / 2, 275);
-
-  const textWidth = ctx.measureText(slogan).width;
-  const lineGap = 40;
-  const lineLen = Math.max(80, Math.min(240, (W - 220 - textWidth) / 2 - lineGap));
-  if (lineLen > 30) {
-    ctx.strokeStyle = '#d4af37';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(W / 2 - textWidth / 2 - lineGap, 275);
-    ctx.lineTo(W / 2 - textWidth / 2 - lineGap - lineLen, 275);
-    ctx.moveTo(W / 2 + textWidth / 2 + lineGap, 275);
-    ctx.lineTo(W / 2 + textWidth / 2 + lineGap + lineLen, 275);
-    ctx.stroke();
-  }
 
   if (showDetails) {
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 56px Cairo, "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText(student.full_name || '', W / 2, 405);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 54px Cairo, "Segoe UI", Tahoma, sans-serif';
+    ctx.fillText(student.full_name || '', W / 2, bannerH + 68);
 
     const meta = `${student.stage_name || 'طالب'}${student.group_name ? ` • ${student.group_name}` : ''}`;
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '600 38px Cairo, "Segoe UI", Tahoma, sans-serif';
-    ctx.fillText(meta, W / 2, 485);
+    ctx.font = '700 32px Cairo, "Segoe UI", Tahoma, sans-serif';
+    const metaW = ctx.measureText(meta).width + 72;
+    const metaH = 54;
+    const metaX = (W - metaW) / 2;
+    const metaY = bannerH + 106;
+    drawRoundedRect(ctx, metaX, metaY, metaW, metaH, 27);
+    ctx.fillStyle = 'rgba(220, 38, 38, 0.08)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.28)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#991b1b';
+    ctx.fillText(meta, W / 2, metaY + metaH / 2 + 2);
   }
 
   const bcCanvas = document.createElement('canvas');
@@ -162,33 +121,58 @@ export async function renderCardToPngBlob(
     format: 'CODE128',
     lineColor: '#000000',
     background: '#ffffff',
-    width: 9,
-    height: 220,
+    width: 7.5,
+    height: 145,
     displayValue: true,
-    fontSize: 56,
-    margin: 36,
+    fontSize: 44,
+    margin: 18,
   });
 
-  const pillW = Math.min(W - 100, Math.max(1080, bcCanvas.width + 60));
+  const pillW = Math.min(W - 360, Math.max(660, bcCanvas.width + 120));
   const pillH = bcCanvas.height + 36;
   const pillX = (W - pillW) / 2;
-  const pillY = showDetails ? 575 : 430;
+  const pillY = showDetails ? bannerH + 178 : bannerH + 85;
 
   ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-  ctx.shadowBlur = 38;
-  ctx.shadowOffsetY = 12;
-  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 42);
+  ctx.shadowColor = 'rgba(15, 23, 42, 0.12)';
+  ctx.shadowBlur = 24;
+  ctx.shadowOffsetY = 8;
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 34);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.restore();
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
-  ctx.lineWidth = 4.5;
-  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 42);
+  ctx.strokeStyle = 'rgba(185, 28, 28, 0.25)';
+  ctx.lineWidth = 3.5;
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 34);
   ctx.stroke();
 
-  const bcDrawW = Math.min(pillW - 50, bcCanvas.width);
+  // Draw sleek red scan-corner brackets inside barcode pill
+  const cPad = 18;
+  const cLen = 28;
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(pillX + cPad, pillY + cPad + cLen);
+  ctx.lineTo(pillX + cPad, pillY + cPad);
+  ctx.lineTo(pillX + cPad + cLen, pillY + cPad);
+  // Top-right
+  ctx.moveTo(pillX + pillW - cPad - cLen, pillY + cPad);
+  ctx.lineTo(pillX + pillW - cPad, pillY + cPad);
+  ctx.lineTo(pillX + pillW - cPad, pillY + cPad + cLen);
+  // Bottom-left
+  ctx.moveTo(pillX + cPad, pillY + pillH - cPad - cLen);
+  ctx.lineTo(pillX + cPad, pillY + pillH - cPad);
+  ctx.lineTo(pillX + cPad + cLen, pillY + pillH - cPad);
+  // Bottom-right
+  ctx.moveTo(pillX + pillW - cPad - cLen, pillY + pillH - cPad);
+  ctx.lineTo(pillX + pillW - cPad, pillY + pillH - cPad);
+  ctx.lineTo(pillX + pillW - cPad, pillY + pillH - cPad - cLen);
+  ctx.stroke();
+
+  const bcDrawW = Math.min(pillW - 80, bcCanvas.width);
   const bcDrawH = (bcCanvas.height * bcDrawW) / bcCanvas.width;
   ctx.drawImage(
     bcCanvas,
@@ -297,7 +281,44 @@ export async function renderBackCardToPngBlob({
   ctx.fillStyle = overlay;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
+  // Subtle Math & Square-Roots Watermark Background
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const mathItems = [
+    { t: '√x', x: W * 0.60, y: H * 0.16, s: 96 },
+    { t: 'π', x: W * 0.81, y: H * 0.19, s: 90 },
+    { t: '∞', x: W * 0.91, y: H * 0.13, s: 72 },
+    { t: '∑ⁿ', x: W * 0.52, y: H * 0.34, s: 78 },
+    { t: '√(a²+b²)', x: W * 0.72, y: H * 0.31, s: 64 },
+    { t: 'Δ', x: W * 0.90, y: H * 0.41, s: 88 },
+    { t: '∫', x: W * 0.52, y: H * 0.61, s: 96 },
+    { t: 'cos θ', x: W * 0.87, y: H * 0.66, s: 68 },
+    { t: 'x² + y² = r²', x: W * 0.60, y: H * 0.83, s: 64 },
+    { t: '√2', x: W * 0.87, y: H * 0.88, s: 88 },
+    { t: '±', x: W * 0.48, y: H * 0.91, s: 72 },
+  ];
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+  for (const m of mathItems) {
+    ctx.font = `700 ${m.s}px Cairo, "Segoe UI", serif`;
+    ctx.fillText(m.t, m.x, m.y);
+  }
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.16)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.86, H * 0.22);
+  ctx.lineTo(W * 0.95, H * 0.34);
+  ctx.lineTo(W * 0.86, H * 0.34);
+  ctx.closePath();
+  ctx.stroke();
+
+  ctx.setLineDash([12, 12]);
+  ctx.beginPath();
+  ctx.arc(W * 0.66, H * 0.88, 62, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
   ctx.lineWidth = 4.5;
   drawRoundedRect(ctx, 34, 34, W - 68, H - 68, 48);
   ctx.stroke();
@@ -308,9 +329,9 @@ export async function renderBackCardToPngBlob({
   ctx.translate(centerX - 70, 180);
   ctx.scale(4.0, 4.0);
   const goldGrad = ctx.createLinearGradient(0, 0, 36, 36);
-  goldGrad.addColorStop(0, '#fef08a');
-  goldGrad.addColorStop(0.5, '#d4af37');
-  goldGrad.addColorStop(1, '#926c15');
+  goldGrad.addColorStop(0, '#fecaca');
+  goldGrad.addColorStop(0.5, '#ef4444');
+  goldGrad.addColorStop(1, '#991b1b');
 
   ctx.beginPath();
   ctx.moveTo(18, 4);
@@ -328,7 +349,7 @@ export async function renderBackCardToPngBlob({
   ctx.lineTo(27, 14);
   ctx.lineTo(18, 18);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(212, 175, 55, 0.85)';
+  ctx.fillStyle = 'rgba(220, 38, 38, 0.85)';
   ctx.fill();
   ctx.restore();
 
@@ -339,9 +360,9 @@ export async function renderBackCardToPngBlob({
   ctx.fillText(`• ${academyName} •`, centerX, 400);
 
   const textGrad = ctx.createLinearGradient(centerX - 300, 0, centerX + 300, 0);
-  textGrad.addColorStop(0, '#fef08a');
-  textGrad.addColorStop(0.5, '#eab308');
-  textGrad.addColorStop(1, '#ca8a04');
+  textGrad.addColorStop(0, '#ffffff');
+  textGrad.addColorStop(0.5, '#fecaca');
+  textGrad.addColorStop(1, '#ef4444');
   ctx.fillStyle = textGrad;
   ctx.font = '800 112px Cairo, "Segoe UI", Tahoma, sans-serif';
   ctx.fillText(teacherName, centerX, 555);
@@ -352,9 +373,9 @@ export async function renderBackCardToPngBlob({
     const pillX = centerX - pillW / 2;
     const pillY = 695;
     drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 50);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.7)';
     ctx.lineWidth = 4;
     ctx.stroke();
 
